@@ -30,7 +30,11 @@ import {
 import Advance from '@civ-clone/core-science/Advance';
 import Tile from '@civ-clone/core-world/Tile';
 import { expect } from 'chai';
-import { setUp } from './lib/setUp';
+import { seeded, setUp } from './lib/setUp';
+import Effect from '@civ-clone/core-rule/Effect';
+import { GrantPromotion } from '@civ-clone/core-unit-promotion/Rules/GrantPromotion';
+import Unit from '@civ-clone/core-unit/Unit';
+import Veteran from '@civ-clone/base-unit-improvement-veteran/UnitImprovements/Veteran';
 
 const knowing = (
   anyone: (typeof Advance)[],
@@ -166,5 +170,47 @@ describe('a sea raid in a game', (): void => {
     expect(ship.cargo().length).equal(7);
     expect(ship.cargo()[0]).instanceOf(Diplomat);
     expect(game.units.getByPlayer(player).length).equal(8);
+  });
+
+  it("makes the ship a veteran on an even draw through the game's GrantPromotion rules, for the event", async (): Promise<void> => {
+    const asked: unknown[][] = [],
+      found: unknown[] = [];
+
+    for (let seed = 1; seed <= 8; seed++) {
+      const { game, world } = await setUp(
+          new Array(10).fill('........'),
+          seeded(seed)
+        ),
+        raids: unknown[][] = [];
+
+      game.rules.register(
+        new GrantPromotion(
+          new Effect((unit: Unit, P: unknown, cause: string): null => {
+            asked.push([unit, P, cause]);
+
+            return null;
+          })
+        )
+      );
+      game.engine.on('barbarians:raiders-at-sea', (...args: unknown[]) =>
+        raids.push(args)
+      );
+
+      expect(seaRaid(game, world, 3, 400)).true;
+
+      const ship = raids[0][1] as Unit;
+
+      found.push(ship);
+      // Answered `null`, so nothing is granted.
+      expect(game.unitImprovements.getByUnit(ship)).eql([]);
+    }
+
+    // Some of the eight draws are even, and each asks for that raid's ship.
+    expect(asked.length).greaterThan(0).lessThan(8);
+    asked.forEach(([ship, P, cause]) => {
+      expect(found).include(ship);
+      expect(P).equal(Veteran);
+      expect(cause).equal('event');
+    });
   });
 });

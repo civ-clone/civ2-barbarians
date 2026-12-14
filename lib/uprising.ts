@@ -28,6 +28,7 @@ import Government from '@civ-clone/core-government/Government';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import Veteran from '@civ-clone/base-unit-improvement-veteran/UnitImprovements/Veteran';
+import { grantPromotion } from '@civ-clone/core-unit-promotion/promotions';
 import { armorAdvance } from './units';
 import cityGold from '@civ-clone/base-barbarians/lib/cityGold';
 import { cRand } from '@civ-clone/civ2-science/lib/pickResearch';
@@ -353,9 +354,12 @@ export const landUprising = (
 
   units
     .filter((unit: Unit): boolean => unit instanceof Fanatic)
-    .forEach((unit: Unit): void =>
-      game.unitImprovements.register(new Veteran(unit))
-    );
+    .forEach((unit: Unit): void => {
+      grantPromotion(unit, Veteran, 'event', {
+        ruleRegistry: game.rules,
+        unitImprovementRegistry: game.unitImprovements,
+      });
+    });
 
   game.engine.emit(
     'barbarians:uprising',

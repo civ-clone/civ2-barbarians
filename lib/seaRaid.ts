@@ -28,6 +28,7 @@ import NavalTransport from '@civ-clone/base-unit-type-naval-transport/NavalTrans
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import Veteran from '@civ-clone/base-unit-improvement-veteran/UnitImprovements/Veteran';
+import { grantPromotion } from '@civ-clone/core-unit-promotion/promotions';
 import World from '@civ-clone/core-world/World';
 import { cRand } from '@civ-clone/civ2-science/lib/pickResearch';
 import { tileAt } from './grid';
@@ -211,7 +212,10 @@ export const seaRaid = (
   );
 
   if ((rand() & 1) === 0) {
-    game.unitImprovements.register(new Veteran(ship));
+    grantPromotion(ship, Veteran, 'event', {
+      ruleRegistry: game.rules,
+      unitImprovementRegistry: game.unitImprovements,
+    });
   }
 
   game.engine.emit('barbarians:raiders-at-sea', player, ship, tile);
