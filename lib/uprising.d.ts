@@ -122,10 +122,10 @@ export declare const landUprising: (
 ) => void;
 /**
  * The city a turn's uprising is drawn for (`game.cpp` 1595-1601): one of the standing cities, `rand % cities` (no draw
- *  for one or none), and only if a person plays its owner. `null` otherwise.
+ *  for one or none), and only if a person plays its owner, or a `MayRise` rule says it may. `null` otherwise.
  */
 export declare const uprisingCity: (
-  game: Pick<Game, 'cities' | 'clients'>,
+  game: Pick<Game, 'cities' | 'clients' | 'rules'>,
   rand: () => number
 ) => City | null;
 export default landUprising;
