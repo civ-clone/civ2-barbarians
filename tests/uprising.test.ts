@@ -27,6 +27,8 @@ import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import Veteran from '@civ-clone/base-unit-improvement-veteran/UnitImprovements/Veteran';
 import { distance } from '../lib/grid';
+import Effect from '@civ-clone/core-rule/Effect';
+import MayRise from '../Rules/MayRise';
 import { expect } from 'chai';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import { scripted, setUp } from './lib/setUp';
@@ -162,6 +164,13 @@ describe('uprisings', (): void => {
 
     expect(uprisingCity(game, rolls(0).rand) === first).true;
     expect(uprisingCity(game, rolls(1).rand)).null;
+
+    // Unless a rule says it may.
+    const mayRise = new MayRise(new Effect((): boolean => true));
+
+    game.rules.register(mayRise);
+    expect(uprisingCity(game, rolls(1).rand) === second).true;
+    game.rules.unregister(mayRise);
 
     second.destroy();
 

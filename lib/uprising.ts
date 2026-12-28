@@ -23,6 +23,7 @@ import barbarianPlayer, { BarbarianPlayerGame } from './barbarianPlayer';
 import { civ2Coordinates, nearestCity, step, tileAt } from './grid';
 import { Democracy, Republic } from '@civ-clone/civ2-government/Governments';
 import City from '@civ-clone/core-city/City';
+import MayRise from '../Rules/MayRise';
 import { Game } from '@civ-clone/core-game';
 import Government from '@civ-clone/core-government/Government';
 import Tile from '@civ-clone/core-world/Tile';
@@ -372,17 +373,23 @@ export const landUprising = (
 
 /**
  * The city a turn's uprising is drawn for (`game.cpp` 1595-1601): one of the standing cities, `rand % cities` (no draw
- *  for one or none), and only if a person plays its owner. `null` otherwise.
+ *  for one or none), and only if a person plays its owner, or a `MayRise` rule says it may. `null` otherwise.
  */
 export const uprisingCity = (
-  game: Pick<Game, 'cities' | 'clients'>,
+  game: Pick<Game, 'cities' | 'clients' | 'rules'>,
   rand: () => number
 ): City | null => {
   const cities = standing(game),
     index = cities.length <= 1 ? 0 : rand() % cities.length,
     city = cities[index];
 
-  if (city === undefined || !isHuman(city.player(), game.clients)) {
+  if (
+    city === undefined ||
+    !(
+      isHuman(city.player(), game.clients) ||
+      game.rules.process(MayRise, city).some(Boolean)
+    )
+  ) {
     return null;
   }
 
